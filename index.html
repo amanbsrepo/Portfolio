@@ -1,1496 +1,350 @@
-<!DOCTYPE html>
+<!doctype html>
+<!-- Built from content.mjs by build.mjs. Edit those files, not this one. -->
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Aman B — Full Stack Developer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
-<style>
-  :root {
-    --indigo: #6366f1;
-    --indigo-light: #818cf8;
-    --indigo-dark: #4338ca;
-    --pink: #ec4899;
-    --pink-light: #f472b6;
-    --cyan: #06b6d4;
-    --cyan-light: #67e8f9;
-    --amber: #f59e0b;
-    --amber-light: #fcd34d;
-    --bg: #060610;
-    --bg2: #0a0a1a;
-    --bg3: #0f0f22;
-    --surface: rgba(255,255,255,0.04);
-    --surface2: rgba(255,255,255,0.07);
-    --border: rgba(255,255,255,0.08);
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
-    --text-dim: #475569;
-    --grad1: linear-gradient(135deg, var(--indigo), var(--pink));
-    --grad2: linear-gradient(135deg, var(--cyan), var(--indigo));
-    --grad3: linear-gradient(135deg, var(--amber), var(--pink));
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    overflow-x: hidden;
-    cursor: none;
-  }
-
-  /* ── SCROLLBAR ── */
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(var(--indigo), var(--pink)); border-radius: 10px; }
-
-  /* ── NOISE OVERLAY ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0.35;
-  }
-
-  /* ── CUSTOM CURSOR ── */
-  #cursor {
-    position: fixed;
-    width: 10px; height: 10px;
-    background: var(--cyan);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99999;
-    transform: translate(-50%,-50%);
-    box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
-    transition: width .15s, height .15s, background .15s;
-  }
-  #cursor-ring {
-    position: fixed;
-    width: 32px; height: 32px;
-    border: 1.5px solid rgba(99,102,241,0.6);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99998;
-    transform: translate(-50%,-50%);
-    transition: transform 0.12s ease, width .2s, height .2s, opacity .2s;
-  }
-  body:has(a:hover) #cursor { background: var(--pink); box-shadow: 0 0 15px var(--pink); }
-  body:has(a:hover) #cursor-ring { width: 44px; height: 44px; border-color: var(--pink); }
-
-  /* ── LOADING SCREEN ── */
-  #loader {
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 100000;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-  }
-  #loader.hidden { opacity: 0; visibility: hidden; }
-  .loader-initials {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: clamp(60px, 10vw, 100px);
-    background: linear-gradient(135deg, var(--indigo-light), var(--pink), var(--cyan));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: -2px;
-    animation: pulse-text 1.5s ease infinite;
-  }
-  @keyframes pulse-text { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
-  .loader-bar-wrap {
-    width: min(300px, 70vw);
-    height: 3px;
-    background: var(--surface2);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-  .loader-bar {
-    height: 100%;
-    background: linear-gradient(90deg, var(--indigo), var(--pink), var(--cyan));
-    border-radius: 10px;
-    animation: load-bar 2s ease forwards;
-  }
-  @keyframes load-bar { 0%{width:0%;} 100%{width:100%;} }
-  .loader-text {
-    font-size: 12px;
-    letter-spacing: 3px;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-
-  /* ── PARTICLE CANVAS ── */
-  #particle-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  /* ── NAVBAR ── */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 clamp(20px, 5vw, 60px);
-    height: 64px;
-    background: rgba(6,6,16,0.6);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    transition: background 0.3s;
-  }
-  .nav-logo {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 22px;
-    background: var(--grad1);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    text-decoration: none;
-    letter-spacing: -1px;
-  }
-  .nav-links {
-    display: flex;
-    gap: 8px;
-    list-style: none;
-  }
-  .nav-links a {
-    position: relative;
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    padding: 6px 14px;
-    border-radius: 6px;
-    transition: color 0.2s;
-  }
-  .nav-links a::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 14px; right: 14px;
-    height: 2px;
-    background: var(--grad1);
-    border-radius: 2px;
-    transform: scaleX(0);
-    transition: transform 0.25s ease;
-    transform-origin: left;
-  }
-  .nav-links a:hover { color: var(--text); }
-  .nav-links a:hover::after { transform: scaleX(1); }
-  .nav-cta {
-    padding: 8px 20px !important;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px !important;
-    color: var(--text) !important;
-    font-size: 13px;
-    font-weight: 500;
-    transition: background 0.2s, border-color 0.2s !important;
-  }
-  .nav-cta:hover { background: var(--surface) !important; border-color: var(--indigo) !important; }
-  .nav-cta::after { display: none !important; }
-  #hamburger {
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-    cursor: none;
-    background: none;
-    border: none;
-    padding: 4px;
-  }
-  #hamburger span {
-    width: 22px; height: 2px;
-    background: var(--text);
-    border-radius: 2px;
-    transition: transform 0.3s, opacity 0.3s;
-  }
-
-  /* ── SECTIONS BASE ── */
-  section {
-    position: relative;
-    z-index: 1;
-    padding: clamp(80px, 10vw, 120px) clamp(20px, 8vw, 100px);
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-  .section-label {
-    font-family: 'Syne', sans-serif;
-    font-size: 11px;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--cyan);
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .section-label::before {
-    content: '';
-    display: inline-block;
-    width: 24px; height: 1px;
-    background: var(--cyan);
-  }
-  .section-title {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: clamp(32px, 5vw, 52px);
-    line-height: 1.1;
-    margin-bottom: 16px;
-    letter-spacing: -1.5px;
-  }
-  .section-sub {
-    color: var(--text-muted);
-    font-size: 16px;
-    line-height: 1.7;
-    max-width: 560px;
-    margin-bottom: 60px;
-  }
-
-  /* ── HERO ── */
-  #hero {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    padding-top: 100px;
-    max-width: 100%;
-    padding-left: clamp(20px, 8vw, 100px);
-    padding-right: clamp(20px, 8vw, 100px);
-  }
-  .hero-inner {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 60px;
-    align-items: center;
-  }
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 16px;
-    background: rgba(99,102,241,0.1);
-    border: 1px solid rgba(99,102,241,0.3);
-    border-radius: 100px;
-    font-size: 12px;
-    color: var(--indigo-light);
-    letter-spacing: 1px;
-    margin-bottom: 24px;
-    animation: fadeUp 0.6s ease 0.2s both;
-  }
-  .hero-badge::before {
-    content: '';
-    width: 6px; height: 6px;
-    background: var(--cyan);
-    border-radius: 50%;
-    animation: blink 1.5s ease infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
-  .hero-name {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: clamp(52px, 8vw, 96px);
-    line-height: 0.95;
-    letter-spacing: -4px;
-    margin-bottom: 20px;
-    animation: fadeUp 0.6s ease 0.3s both;
-  }
-  .shimmer-text {
-    background: linear-gradient(90deg,
-      var(--text) 0%,
-      var(--indigo-light) 20%,
-      var(--pink-light) 40%,
-      var(--cyan-light) 60%,
-      var(--text) 80%
-    );
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: shimmer 4s linear infinite;
-  }
-  @keyframes shimmer { to { background-position: 200% center; } }
-  .hero-subtitle {
-    font-size: clamp(16px, 2.5vw, 22px);
-    color: var(--text-muted);
-    font-weight: 400;
-    margin-bottom: 16px;
-    max-width: 520px;
-    line-height: 1.6;
-    animation: fadeUp 0.6s ease 0.4s both;
-  }
-  .hero-desc {
-    font-size: 15px;
-    color: var(--text-dim);
-    margin-bottom: 40px;
-    max-width: 460px;
-    line-height: 1.7;
-    animation: fadeUp 0.6s ease 0.5s both;
-  }
-  .hero-ctас { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.6s ease 0.6s both; }
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 28px;
-    background: var(--grad1);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 14px;
-    letter-spacing: 0.3px;
-    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 0 30px rgba(99,102,241,0.3);
-  }
-  .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 40px rgba(99,102,241,0.4); }
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 28px;
-    background: var(--surface2);
-    color: var(--text);
-    text-decoration: none;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 14px;
-    border: 1px solid var(--border);
-    transition: background 0.2s, border-color 0.2s, transform 0.2s;
-  }
-  .btn-secondary:hover { border-color: var(--indigo); transform: translateY(-2px); }
-
-  /* 3D FLOATING CARD */
-  .hero-card {
-    width: clamp(220px, 22vw, 290px);
-    background: rgba(15,15,34,0.8);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 28px;
-    backdrop-filter: blur(20px);
-    transform-style: preserve-3d;
-    animation: float3d 4s ease-in-out infinite, fadeUp 0.6s ease 0.7s both;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(99,102,241,0.1);
-    position: relative;
-    overflow: hidden;
-  }
-  .hero-card::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: 20px; right: 20px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--indigo), var(--pink), transparent);
-  }
-  @keyframes float3d {
-    0%,100% { transform: perspective(800px) rotateX(4deg) rotateY(-6deg) translateY(0); }
-    50% { transform: perspective(800px) rotateX(-2deg) rotateY(6deg) translateY(-12px); }
-  }
-  .card-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .card-stat:last-child { border-bottom: none; }
-  .stat-num {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 28px;
-    letter-spacing: -1px;
-  }
-  .stat-label {
-    font-size: 11px;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .stat-indigo { background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .stat-cyan { background: var(--grad2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .stat-amber { color: var(--amber); }
-  .stat-pink { color: var(--pink-light); }
-
-  /* ── SKILLS ── */
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 24px;
-    margin-bottom: 48px;
-  }
-  .skill-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-  }
-  .skill-card:hover {
-    border-color: var(--indigo);
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(99,102,241,0.15);
-  }
-  .skill-name {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .skill-name span:first-child { font-weight: 500; font-size: 14px; }
-  .skill-name span:last-child { font-size: 12px; color: var(--text-muted); font-family: 'Syne', sans-serif; font-weight: 700; }
-  .skill-track {
-    height: 4px;
-    background: var(--surface2);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .skill-fill {
-    height: 100%;
-    border-radius: 4px;
-    width: 0%;
-    transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
-  }
-  .fill-indigo { background: var(--grad1); }
-  .fill-cyan { background: var(--grad2); }
-  .fill-amber { background: var(--grad3); }
-
-  .chips-section { margin-top: 40px; }
-  .chips-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 13px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .chip {
-    padding: 6px 14px;
-    border-radius: 100px;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-    transition: transform 0.2s, box-shadow 0.2s;
-    cursor: default;
-  }
-  .chip:hover { transform: translateY(-2px); }
-  .chip-indigo { background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3); color: var(--indigo-light); }
-  .chip-pink { background: rgba(236,72,153,0.15); border: 1px solid rgba(236,72,153,0.3); color: var(--pink-light); }
-  .chip-cyan { background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.3); color: var(--cyan-light); }
-  .chip-amber { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: var(--amber-light); }
-
-  /* ── PROJECTS ── */
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 24px;
-  }
-  .project-card {
-    position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 28px;
-    overflow: hidden;
-    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-    cursor: default;
-  }
-  .project-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(236,72,153,0.08));
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  .project-card::after {
-    content: '';
-    position: absolute;
-    top: -2px; left: -2px; right: -2px; height: 2px;
-    background: var(--grad1);
-    opacity: 0;
-    transition: opacity 0.4s;
-    border-radius: 20px 20px 0 0;
-  }
-  .project-card:hover { border-color: rgba(99,102,241,0.4); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(99,102,241,0.15); }
-  .project-card:hover::before { opacity: 1; }
-  .project-card:hover::after { opacity: 1; }
-  .project-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 16px;
-  }
-  .project-emoji {
-    font-size: 32px;
-    width: 56px; height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface2);
-    border-radius: 14px;
-    flex-shrink: 0;
-  }
-  .project-title {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 18px;
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-  }
-  .project-period {
-    font-size: 11px;
-    color: var(--text-dim);
-    letter-spacing: 0.5px;
-  }
-  .project-desc {
-    font-size: 13.5px;
-    color: var(--text-muted);
-    line-height: 1.7;
-    margin-bottom: 20px;
-  }
-  .project-bullets {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 20px;
-  }
-  .project-bullets li {
-    font-size: 13px;
-    color: var(--text-muted);
-    padding-left: 16px;
-    position: relative;
-    line-height: 1.5;
-  }
-  .project-bullets li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
-    color: var(--cyan);
-    font-size: 11px;
-  }
-  .project-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .tag {
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-  }
-  .tag-dark { background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); }
-
-  /* ── CERTIFICATIONS ── */
-  .certs-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px;
-  }
-  .cert-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
-    transition: border-color 0.3s, transform 0.3s;
-  }
-  .cert-card:hover { border-color: var(--amber); transform: translateY(-3px); }
-  .cert-icon {
-    font-size: 28px;
-    width: 48px; height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(245,158,11,0.1);
-    border-radius: 12px;
-    flex-shrink: 0;
-  }
-  .cert-name {
-    font-family: 'Syne', sans-serif;
-    font-weight: 600;
-    font-size: 14px;
-    margin-bottom: 4px;
-    line-height: 1.3;
-  }
-  .cert-issuer {
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  .cert-date {
-    font-size: 11px;
-    color: var(--amber);
-    margin-top: 6px;
-    letter-spacing: 0.5px;
-  }
-
-  /* ── EDUCATION ── */
-  .edu-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .edu-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px 28px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-    align-items: center;
-    transition: border-color 0.3s;
-    position: relative;
-    overflow: hidden;
-  }
-  .edu-card::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 3px;
-    background: var(--grad1);
-    border-radius: 3px 0 0 3px;
-  }
-  .edu-card:hover { border-color: var(--indigo); }
-  .edu-degree {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: -0.3px;
-    margin-bottom: 4px;
-  }
-  .edu-inst {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-  }
-  .edu-badge {
-    display: inline-flex;
-    padding: 3px 10px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .badge-gold { background: rgba(245,158,11,0.15); color: var(--amber-light); border: 1px solid rgba(245,158,11,0.3); }
-  .badge-blue { background: rgba(99,102,241,0.15); color: var(--indigo-light); border: 1px solid rgba(99,102,241,0.3); }
-  .edu-period {
-    font-size: 12px;
-    color: var(--text-dim);
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  /* ── INTERESTS / LANGUAGES ── */
-  .misc-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-top: 40px;
-  }
-  .misc-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-  }
-  .misc-title {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--cyan);
-    margin-bottom: 16px;
-  }
-  .misc-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  /* ── ACHIEVEMENTS ── */
-  .ach-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    margin-top: 24px;
-  }
-  .ach-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    text-align: center;
-    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-    position: relative;
-    overflow: hidden;
-  }
-  .ach-card:hover { border-color: var(--pink); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(236,72,153,0.15); }
-  .ach-icon { font-size: 36px; margin-bottom: 12px; }
-  .ach-text { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
-  .ach-text strong { color: var(--text); font-weight: 600; }
-
-  /* ── CONTACT ── */
-  .contact-inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-  }
-  .contact-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px 28px;
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    transition: border-color 0.3s, transform 0.3s;
-  }
-  .contact-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
-  .contact-icon {
-    width: 48px; height: 48px;
-    border-radius: 14px;
-    background: rgba(6,182,212,0.1);
-    border: 1px solid rgba(6,182,212,0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    flex-shrink: 0;
-  }
-  .contact-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
-  .contact-value { font-size: 14px; font-weight: 500; }
-  .contact-value a { color: var(--text); text-decoration: none; transition: color 0.2s; }
-  .contact-value a:hover { color: var(--cyan); }
-
-  /* Avatar ripple */
-  .avatar-section {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-  .avatar-ripple {
-    position: relative;
-    width: 100px; height: 100px;
-    margin-bottom: 20px;
-  }
-  .avatar-ripple::before, .avatar-ripple::after {
-    content: '';
-    position: absolute;
-    inset: -8px;
-    border: 1.5px solid rgba(99,102,241,0.4);
-    border-radius: 50%;
-    animation: ripple 2s ease-out infinite;
-  }
-  .avatar-ripple::after { inset: -16px; animation-delay: 0.6s; }
-  @keyframes ripple { 0%{opacity:1;transform:scale(1);} 100%{opacity:0;transform:scale(1.3);} }
-  .avatar-inner {
-    width: 100px; height: 100px;
-    border-radius: 50%;
-    background: var(--grad1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 36px;
-    color: #fff;
-    position: relative;
-    z-index: 1;
-  }
-  .avatar-name {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 20px;
-    margin-bottom: 4px;
-  }
-  .avatar-sub { font-size: 13px; color: var(--text-muted); }
-
-  /* ── FOOTER ── */
-  footer {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 40px 20px;
-    border-top: 1px solid var(--border);
-    color: var(--text-dim);
-    font-size: 13px;
-  }
-  footer span { color: var(--pink); }
-
-  /* ── SCROLL REVEAL ── */
-  .reveal {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
-  }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  /* ── ANIMATIONS ── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 900px) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .hero-card { display: none; }
-    .contact-inner { grid-template-columns: 1fr; }
-    .misc-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 640px) {
-    .nav-links { display: none; }
-    #hamburger { display: flex; }
-    .nav-links.open {
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 64px; left: 0; right: 0;
-      background: rgba(6,6,16,0.97);
-      backdrop-filter: blur(20px);
-      padding: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-ctас { flex-direction: column; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .certs-grid { grid-template-columns: 1fr; }
-    .ach-grid { grid-template-columns: 1fr; }
-  }
-
-  /* divider */
-  .section-divider {
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--border), transparent);
-    margin: 0 auto;
-  }
-  .glow-line {
-    width: 80px;
-    height: 3px;
-    background: var(--grad1);
-    border-radius: 3px;
-    margin: 16px 0 48px;
-    box-shadow: 0 0 16px rgba(99,102,241,0.6);
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aman B, Generative AI Engineer</title>
+<meta name="description" content="Aman B is a 2026 computer science graduate who builds LLM applications in Python and JavaScript: RAG agents, LangGraph workflows and an MCP server, each with published test results.">
+<link rel="canonical" href="https://amanbport.vercel.app/">
+<meta name="theme-color" content="#d7e3ec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aman B, Generative AI Engineer">
+<meta property="og:description" content="Aman B is a 2026 computer science graduate who builds LLM applications in Python and JavaScript: RAG agents, LangGraph workflows and an MCP server, each with published test results.">
+<meta property="og:url" content="https://amanbport.vercel.app/">
+<meta property="og:image" content="https://amanbport.vercel.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aman B, Generative AI Engineer, in front of a calm morning sea">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/main.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Aman B","jobTitle":"Generative AI Engineer","url":"https://amanbport.vercel.app","image":"https://amanbport.vercel.app/assets/og.jpg","email":"mailto:amanb.csit@gmail.com","sameAs":["https://github.com/amanbsrepo","https://www.linkedin.com/in/aman-b-383b31220/"],"alumniOf":{"@type":"CollegeOrUniversity","name":"Jaypee University of Engineering and Technology"},"knowsAbout":["Generative AI","Retrieval-augmented generation","LangGraph","Model Context Protocol","LLM evaluation"]}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<!-- CURSOR -->
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
+<header class="nav" id="top">
+  <a class="wordmark" href="#top" aria-label="Aman B, back to top">Aman B</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#background">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn small" href="resume/Aman_B_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  <span class="day" aria-hidden="true"><i></i></span>
+</header>
 
-<!-- LOADER -->
-<div id="loader">
-  <div class="loader-initials">AB</div>
-  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
-  <div class="loader-text">Loading Portfolio</div>
-</div>
-
-<!-- PARTICLE CANVAS -->
-<canvas id="particle-canvas"></canvas>
-
-<!-- NAVBAR -->
-<nav id="navbar">
-  <a href="#hero" class="nav-logo">AB</a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#certifications">Certs</a></li>
-    <li><a href="#education">Education</a></li>
-    <li><a href="#contact" class="nav-cta">Contact</a></li>
-  </ul>
-  <button id="hamburger" aria-label="Menu">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
-
-<!-- ══════════════ HERO ══════════════ -->
-<section id="hero">
-  <div class="hero-inner">
-    <div class="hero-content">
-      <div class="hero-badge">Available for Opportunities</div>
-      <h1 class="hero-name">
-        <span class="shimmer-text">Aman B</span>
-      </h1>
-      <p class="hero-subtitle">Full Stack Developer & MERN Specialist</p>
-      <p class="hero-desc">
-        B.Tech CSE student at JUET Guna, building real-time web apps, AI-powered platforms, and algorithm visualizers. Passionate about clean code and impactful products.
-      </p>
-      <div class="hero-ctас">
-        <a href="#projects" class="btn-primary">View Projects →</a>
-        <a href="mailto:amanb7466@gmail.com" class="btn-secondary">✉ Get in Touch</a>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <picture><source media="(max-width: 899px)" srcset="assets/img/hero-1600.webp"><img class="sea" src="assets/img/hero-1600.webp" srcset="assets/img/hero-900.webp 900w, assets/img/hero-1600.webp 1600w, assets/img/hero-2400.webp 2400w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" width="2400" height="1600" alt="" fetchpriority="high"></picture>
+    <div class="hero-text">
+      <h1 id="hero-title"><span>Hi, I'm Aman.</span> Generative AI Engineer</h1>
+      <p class="intro">I build AI applications that show where their answers come from: agents that search, use tools, and check their own work before you read it.</p>
+      <div class="links">
+        <a class="btn" href="#projects">See my projects</a>
+        <a class="btn ghost" href="resume/Aman_B_Resume.pdf" download>Download resume</a>
       </div>
+      <p class="status">2026 graduate, open to full-time roles in India or remote.</p>
+      <p class="social"><a class="link" href="https://github.com/amanbsrepo" target="_blank" rel="noopener">GitHub</a> <a class="link" href="https://www.linkedin.com/in/aman-b-383b31220/" target="_blank" rel="noopener">LinkedIn</a> <a class="link" href="#contact">Email</a></p>
     </div>
-    <div class="hero-card">
-      <div class="card-stat">
-        <div class="stat-num stat-indigo">3+</div>
-        <div class="stat-label">Full Stack Projects</div>
-      </div>
-      <div class="card-stat">
-        <div class="stat-num stat-cyan">100+</div>
-        <div class="stat-label">Problems Solved</div>
-      </div>
-      <div class="card-stat">
-        <div class="stat-num stat-amber">99.9%</div>
-        <div class="stat-label">Uptime Achieved</div>
-      </div>
-      <div class="card-stat">
-        <div class="stat-num stat-pink">5+</div>
-        <div class="stat-label">Certifications</div>
-      </div>
-    </div>
-  </div>
-</section>
+    <img class="portrait" src="assets/img/aman-760.webp" srcset="assets/img/aman-480.webp 480w, assets/img/aman-760.webp 760w, assets/img/aman-1024.webp 1024w" sizes="(min-width: 900px) 44vw, 80vw" width="1024" height="1346" alt="Portrait of Aman B in a navy suit" fetchpriority="high">
+    <svg class="tide" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="foam" d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40 1680 10 1800 40 2040 70 2160 40 2400 10 2520 40 2760 70 2880 40V120H0Z"/><path class="foam two" d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40 1680 10 1800 40 2040 70 2160 40 2400 10 2520 40 2760 70 2880 40V120H0Z"/><path class="sand" d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40 1680 10 1800 40 2040 70 2160 40 2400 10 2520 40 2760 70 2880 40V120H0Z"/></svg>
+  </section>
 
-<div class="section-divider"></div>
+  <section class="about" id="about" aria-labelledby="about-title">
+    <picture><source media="(max-width: 899px)" srcset="assets/img/about-900.webp"><img class="shore" src="assets/img/about-1800.webp" width="1800" height="1200" alt="" loading="lazy" decoding="async"></picture>
+    <div class="about-text">
+      <h2 id="about-title">I like the part after the demo works.</h2>
+      <p>Getting a language model to answer is quick. Finding out when it is wrong, and stopping that answer from reaching someone, is the work I enjoy.</p>
+<p>I finished my B.Tech in Computer Science at JUET, Guna in May 2026 and spent two months as an AI/ML trainee intern on a healthcare voice assistant. I have also built three AI applications and taken each one to a public demo.</p>
+<p>My habit is simple: write test questions, keep some aside until the end, and publish the score with the failures. My first RAG agent lost to a plain baseline. Reading its mistakes one by one is how it got better.</p>
+      <p class="goal">I am looking for a first full-time role in Generative AI, agents or LLM applications, on a team that cares whether the answer is right.</p>
+    </div>
+  </section>
 
-<!-- ══════════════ SKILLS ══════════════ -->
-<section id="skills">
-  <div class="section-label">Technical Skills</div>
-  <h2 class="section-title">What I Work With</h2>
-  <div class="glow-line"></div>
-
-  <div class="skills-grid">
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>JavaScript</span><span>90%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-indigo" data-width="90"></div></div>
+  <section class="projects" id="projects" aria-labelledby="projects-title">
+    <div class="section-head">
+      <h2 id="projects-title">Three projects, each with its test score</h2>
+      <p>Every demo is open, the code is public, and the known failures are written down.</p>
     </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>React.js</span><span>85%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-indigo" data-width="85"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>Node.js / Express</span><span>82%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-cyan" data-width="82"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>MongoDB</span><span>80%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-cyan" data-width="80"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>C / C++</span><span>75%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-amber" data-width="75"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>Java</span><span>72%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-amber" data-width="72"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>MySQL</span><span>70%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-indigo" data-width="70"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-name"><span>Python</span><span>65%</span></div>
-      <div class="skill-track"><div class="skill-fill fill-cyan" data-width="65"></div></div>
-    </div>
-  </div>
-
-  <div class="chips-section reveal">
-    <div class="chips-title">Web & Tools</div>
-    <div class="chips">
-      <span class="chip chip-indigo">HTML5</span>
-      <span class="chip chip-indigo">CSS3</span>
-      <span class="chip chip-indigo">Tailwind CSS</span>
-      <span class="chip chip-pink">Socket.IO</span>
-      <span class="chip chip-pink">WebRTC</span>
-      <span class="chip chip-cyan">Postman</span>
-      <span class="chip chip-cyan">Git & GitHub</span>
-      <span class="chip chip-cyan">Vercel</span>
-      <span class="chip chip-amber">JWT Auth</span>
-      <span class="chip chip-amber">bcrypt</span>
-      <span class="chip chip-amber">REST APIs</span>
-      <span class="chip chip-pink">CI/CD</span>
-    </div>
-  </div>
-
-  <div class="chips-section reveal" style="margin-top:24px">
-    <div class="chips-title">Coursework</div>
-    <div class="chips">
-      <span class="chip chip-indigo">Data Structures & Algorithms</span>
-      <span class="chip chip-cyan">Database Management</span>
-      <span class="chip chip-pink">Object-Oriented Programming</span>
-      <span class="chip chip-amber">Operating Systems</span>
-      <span class="chip chip-indigo">Computer Networks</span>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ══════════════ PROJECTS ══════════════ -->
-<section id="projects">
-  <div class="section-label">Portfolio</div>
-  <h2 class="section-title">Projects Built</h2>
-  <div class="glow-line"></div>
-
-  <div class="projects-grid">
-    <!-- BlogBuddy -->
-    <div class="project-card reveal">
-      <div class="project-header">
-        <div class="project-emoji">✍️</div>
-        <div>
-          <div class="project-title">BlogBuddy</div>
-          <div class="project-period">Apr 2025 – Jun 2025</div>
+    
+      <article class="project deep" id="self-healing-rag">
+        <header>
+          <h3>Self-Healing Agentic RAG</h3>
+          <p>A document agent that searches again when its own answer lacks evidence.</p>
+          <div class="links">
+            <a class="btn" href="https://self-healing-agentic-rag.streamlit.app" target="_blank" rel="noopener">Open live demo</a>
+            <a class="link" href="https://github.com/amanbsrepo/Self-Healing-RAG" target="_blank" rel="noopener">View code on GitHub</a>
+          </div>
+          <p class="demo-note">Free model with a few questions a day. If the demo is asleep, wake it with the button on the page.</p>
+        </header>
+        
+        <div class="preview">
+          
+          <div class="shots"><img src="assets/img/rag-1131.webp" srcset="assets/img/rag-720.webp 720w, assets/img/rag-1131.webp 1131w" sizes="(min-width: 1000px) 56vw, 92vw" width="1131" height="852" alt="The app answering a two-part question about a Starter plan, marked Verified, with a source quote under each claim." loading="lazy" decoding="async"></div>
+          
         </div>
-      </div>
-      <p class="project-desc">AI-powered full-stack blogging platform with Google Gemini API integration, CDN optimization, and secure role-based access for 100+ users.</p>
-      <ul class="project-bullets">
-        <li>Reduced blog creation time by <strong>60%</strong> via AI generation</li>
-        <li>Improved page load speed by <strong>45%</strong> with ImageKit CDN</li>
-        <li>Managed <strong>500+ daily requests</strong> with JWT auth</li>
-        <li>Achieved <strong>99.9% uptime</strong> on Vercel with CI/CD</li>
-      </ul>
-      <div class="project-tags">
-        <span class="tag tag-dark">React</span>
-        <span class="tag tag-dark">Node.js</span>
-        <span class="tag tag-dark">MongoDB</span>
-        <span class="tag tag-dark">Gemini API</span>
-        <span class="tag tag-dark">ImageKit</span>
-        <span class="tag tag-dark">JWT</span>
-        <span class="tag tag-dark">Vercel</span>
-      </div>
-    </div>
-
-    <!-- ChatSync -->
-    <div class="project-card reveal">
-      <div class="project-header">
-        <div class="project-emoji">💬</div>
-        <div>
-          <div class="project-title">ChatSync</div>
-          <div class="project-period">Dec 2024 – Feb 2025</div>
+        <div class="scores">
+          <h4>Correct answers on 20 held-out questions</h4>
+          <div class="score is-main">
+            <span class="score-label">This agent</span>
+            <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+            <strong>17 of 20</strong>
+          </div>
+          <div class="score">
+            <span class="score-label">Single-pass RAG</span>
+            <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+            <strong>15 of 20</strong>
+          </div>
+          <p>Same local model (qwen3:8b) and documents, run once after all changes were final.</p>
         </div>
-      </div>
-      <p class="project-desc">Real-time MERN stack chat application with group chats, live presence indicators, and secure authentication — all with a responsive React UI.</p>
-      <ul class="project-bullets">
-        <li>Real-time messaging via <strong>Socket.IO</strong></li>
-        <li>Group & one-to-one chats with typing indicators</li>
-        <li>Secure auth with <strong>bcrypt</strong> password hashing</li>
-        <li>Improved user retention by <strong>50%</strong></li>
-      </ul>
-      <div class="project-tags">
-        <span class="tag tag-dark">MERN Stack</span>
-        <span class="tag tag-dark">Socket.IO</span>
-        <span class="tag tag-dark">Tailwind</span>
-        <span class="tag tag-dark">bcrypt</span>
-        <span class="tag tag-dark">JWT</span>
-        <span class="tag tag-dark">Render</span>
-      </div>
-    </div>
-
-    <!-- AlgoVision -->
-    <div class="project-card reveal">
-      <div class="project-header">
-        <div class="project-emoji">🔬</div>
-        <div>
-          <div class="project-title">AlgoVision</div>
-          <div class="project-period">Aug 2024 – Oct 2024</div>
+        <div class="story">
+          <div class="why"><h4>The problem</h4>
+          <p>A simple RAG system searches once and answers once. It misses half of a two-part question, and nobody checks whether the document supports the answer.</p></div>
+          <div class="how"><h4>What I built</h4>
+          <p>I split the job into four steps in LangGraph. Code rejects any quote that is not in the source, then the model judges whether the quotes support each claim. Rejected claims become the next search.</p></div>
+          <div class="what"><h4>Key features</h4>
+          <ul><li>Hybrid search that combines BM25 keywords with FAISS vectors</li>
+<li>An exact quote behind every claim</li>
+<li>Caps on time, searches and model calls for each question</li>
+<li>Runs on OpenRouter or a free local model through Ollama</li></ul></div>
         </div>
-      </div>
-      <p class="project-desc">React-based interactive algorithm visualizer supporting 10+ algorithms with real-time execution stats and comparative benchmarking for students.</p>
-      <ul class="project-bullets">
-        <li>Improved comprehension for <strong>300+ users</strong></li>
-        <li>Reduced analysis time by <strong>45%</strong> with benchmarking</li>
-        <li>Enhanced learner retention by <strong>50%</strong></li>
-        <li>Tested across <strong>3 colleges</strong> for feedback</li>
-      </ul>
-      <div class="project-tags">
-        <span class="tag tag-dark">React</span>
-        <span class="tag tag-dark">JavaScript</span>
-        <span class="tag tag-dark">CSS Animations</span>
-        <span class="tag tag-dark">Algorithms</span>
-      </div>
-    </div>
+        
+        <figure class="flow" style="--n:4;--from:2;--to:5;--span:3">
+          <figcaption>How it works</figcaption>
+          <ol>
+            <li><strong>Plan</strong><span>Split the question into parts</span></li>
 
-    <!-- Finance Backend (from zip) -->
-    <div class="project-card reveal">
-      <div class="project-header">
-        <div class="project-emoji">💰</div>
-        <div>
-          <div class="project-title">Finance Backend</div>
-          <div class="project-period">Backend Project</div>
+            <li><strong>Research</strong><span>Search with BM25 and FAISS</span></li>
+
+            <li><strong>Answer</strong><span>Short claims, each with a quote</span></li>
+
+            <li><strong>Verify</strong><span>Check quotes, then meaning</span></li>
+          </ol>
+          <p class="loop"><span>Gap found: search again<em class="visually-hidden">, from Verify back to Research</em></span></p>
+        </figure>
+        <details>
+          <summary>What went wrong, and what it still can't do</summary>
+          <div>
+            <p><strong>Hardest part.</strong> The first version scored 26 of 40 on development questions, below the simple baseline. Studying the errors led to better prompts, a guaranteed first search and more reliable quote matching. The same set then scored 35 of 40.</p>
+            <p><strong>Limits.</strong> It is slower: about 42 seconds per question against 5 for the baseline. In one held-out test it invented a founding year and its own check accepted it. The test set is small and uses made-up documents.</p>
+          </div>
+        </details>
+        <p class="stack"><span class="visually-hidden">Built with: </span>Python, LangGraph, FAISS, BM25, FastAPI, Streamlit, Docker</p>
+      </article>
+
+      <article class="project mist" id="ai-voice-recruiter">
+        <header>
+          <h3>AI Voice Recruiter</h3>
+          <p>An interview platform where every line of the report quotes the candidate.</p>
+          <div class="links">
+            <a class="btn" href="https://ai-voice-recruiter-nine.vercel.app" target="_blank" rel="noopener">Open live demo</a>
+            <a class="link" href="https://github.com/amanbsrepo/Ai-Voice-Recruiter" target="_blank" rel="noopener">View code on GitHub</a>
+          </div>
+          <p class="demo-note">Choose &quot;Sign in as demo recruiter&quot;. No account needed.</p>
+        </header>
+        
+        <div class="preview has-tabs">
+          <div class="tabs" role="group" aria-label="AI Voice Recruiter screens"><button type="button" aria-pressed="true">Questions</button><button type="button" aria-pressed="false">Resume match</button><button type="button" aria-pressed="false">Interview</button><button type="button" aria-pressed="false">Report</button></div>
+          <div class="shots"><img src="assets/img/recruiter-questions-1250.webp" srcset="assets/img/recruiter-questions-720.webp 720w, assets/img/recruiter-questions-1250.webp 1250w" sizes="(min-width: 1000px) 56vw, 92vw" width="1250" height="878" alt="Three editable interview questions, each labelled by difficulty." loading="lazy" decoding="async"><img src="assets/img/recruiter-match-1250.webp" srcset="assets/img/recruiter-match-720.webp 720w, assets/img/recruiter-match-1250.webp 1250w" sizes="(min-width: 1000px) 56vw, 92vw" width="1250" height="878" alt="A 70 percent resume match listing seven skills found and three missing." loading="lazy" decoding="async" hidden><img src="assets/img/recruiter-interview-1251.webp" srcset="assets/img/recruiter-interview-720.webp 720w, assets/img/recruiter-interview-1251.webp 1251w" sizes="(min-width: 1000px) 56vw, 92vw" width="1251" height="879" alt="A candidate typing an answer to an interview question." loading="lazy" decoding="async" hidden><img src="assets/img/recruiter-report-1251.webp" srcset="assets/img/recruiter-report-720.webp 720w, assets/img/recruiter-report-1251.webp 1251w" sizes="(min-width: 1000px) 56vw, 92vw" width="1251" height="878" alt="Interview observations, each with the turn number and the words of the candidate." loading="lazy" decoding="async" hidden></div>
+          <p class="shot-note">Real screens from the demo, with sample data.</p>
         </div>
-      </div>
-      <p class="project-desc">A robust backend service for a personal finance management application — built with Node.js and Express, featuring structured APIs and database integration.</p>
-      <ul class="project-bullets">
-        <li>RESTful API architecture with clean routing</li>
-        <li>Secure data handling & request validation</li>
-        <li>MongoDB integration with modular schema design</li>
-        <li>Postman-tested endpoints for reliability</li>
-      </ul>
-      <div class="project-tags">
-        <span class="tag tag-dark">Node.js</span>
-        <span class="tag tag-dark">Express.js</span>
-        <span class="tag tag-dark">MongoDB</span>
-        <span class="tag tag-dark">REST API</span>
-        <span class="tag tag-dark">Postman</span>
-      </div>
-    </div>
-  </div>
-</section>
+        <div class="scores">
+          <h4>Bad output that got past the checks</h4>
+          <div class="score is-bad">
+            <span class="score-label">Unsupported report claims, before</span>
+            <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+            <strong>3 of 3</strong>
+          </div>
+          <div class="score is-main">
+            <span class="score-label">Unsupported report claims, now</span>
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <strong>0 of 3</strong>
+          </div>
+          <div class="score is-bad">
+            <span class="score-label">Personal details sent to a prompt, before</span>
+            <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+            <strong>4 of 4</strong>
+          </div>
+          <div class="score is-main">
+            <span class="score-label">Personal details sent to a prompt, now</span>
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <strong>0 of 4</strong>
+          </div>
+          <p>From a 34-case safety evaluation with fixed model replies. It tests the checks, not live model quality.</p>
+        </div>
+        <div class="story">
+          <div class="why"><h4>The problem</h4>
+          <p>First-round interviews take a lot of recruiter time. Many AI screening tools reply with a score that nobody can check.</p></div>
+          <div class="how"><h4>What I built</h4>
+          <p>A LangGraph.js supervisor runs a job worker and a resume worker, then a planner drafts questions the recruiter can edit. After the interview, an observation with no matching quote is rejected. The recruiter makes the decision, not the AI.</p></div>
+          <div class="what"><h4>Key features</h4>
+          <ul><li>Resume match that lists each skill it counted</li>
+<li>Voice calls through Vapi, with callbacks signed by HMAC</li>
+<li>Row-level security in PostgreSQL that keeps recruiters' data apart</li>
+<li>Review that pauses, and continues after a server restart</li></ul></div>
+        </div>
+        
+        <figure class="flow" style="--n:5;--from:4;--to:6;--span:2">
+          <figcaption>How it works</figcaption>
+          <ol>
+            <li><strong>Read</strong><span>Job and resume workers</span></li>
 
-<div class="section-divider"></div>
+            <li><strong>Plan</strong><span>Draft the questions</span></li>
 
-<!-- ══════════════ CERTIFICATIONS ══════════════ -->
-<section id="certifications">
-  <div class="section-label">Credentials</div>
-  <h2 class="section-title">Certifications</h2>
-  <div class="glow-line"></div>
+            <li><strong>Interview</strong><span>Recruiter edits, candidate answers</span></li>
 
-  <div class="certs-grid">
-    <div class="cert-card reveal">
-      <div class="cert-icon">☕</div>
+            <li><strong>Observe</strong><span>Match each note to a quote</span></li>
+
+            <li><strong>Review</strong><span>Recruiter approves</span></li>
+          </ol>
+          <p class="loop"><span>Revise the draft<em class="visually-hidden">, from Review back to Observe</em></span></p>
+        </figure>
+        <details>
+          <summary>What went wrong, and what it still can't do</summary>
+          <div>
+            <p><strong>Hardest part.</strong> Stricter checks had a cost. They now reject two unsafe question plans completely, so expected topic coverage fell from 8 of 9 to 5 of 9. I kept the checks and published both numbers.</p>
+            <p><strong>Limits.</strong> The AI voice call works in local development only. The live site has a demo with typed or spoken answers and template questions, plus a Google sign-in version with AI-written questions.</p>
+          </div>
+        </details>
+        <p class="stack"><span class="visually-hidden">Built with: </span>Next.js, React, LangGraph.js, LangChain.js, Zod, Vapi, Supabase, PostgreSQL</p>
+      </article>
+
+      <article class="project sand" id="stock-price-lab">
+        <header>
+          <h3>Stock Price Lab</h3>
+          <p>A stock agent with its own MCP server, and code that checks every number.</p>
+          <div class="links">
+            <a class="btn" href="https://stock-price-lab-fodmqmhuyzsh7utaaxxg7w.streamlit.app/" target="_blank" rel="noopener">Open live demo</a>
+            <a class="link" href="https://github.com/amanbsrepo/stock-price-lab" target="_blank" rel="noopener">View code on GitHub</a>
+          </div>
+          <p class="demo-note">Free model with a daily limit. If the demo is asleep, wake it with the button on the page.</p>
+        </header>
+        
+        <div class="preview">
+          
+          <div class="shots"><img src="assets/img/stock-1023.webp" srcset="assets/img/stock-720.webp 720w, assets/img/stock-1023.webp 1023w" sizes="(min-width: 1000px) 56vw, 92vw" width="1023" height="1074" alt="The agent comparing Reliance and TCS over a year, marked as checked against the data, with the tool it used." loading="lazy" decoding="async"></div>
+          
+        </div>
+        <div class="scores">
+          <h4>Correct answers on 16 held-out questions</h4>
+          <div class="score is-main">
+            <span class="score-label">First run, qwen3:8b on a laptop</span>
+            <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+            <strong>15 of 16</strong>
+          </div>
+          <p>A second model, NVIDIA Nemotron, scored 34 of 40 on the full question set. Test prices are made up, so memory cannot help.</p>
+        </div>
+        <div class="story">
+          <div class="why"><h4>The problem</h4>
+          <p>Ask a language model for a stock price and it may invent one. Prices change every day, so memory is the wrong place to look.</p></div>
+          <div class="how"><h4>What I built</h4>
+          <p>The model reads the question and picks from six tools on an MCP server I wrote. Code gets the prices and does the maths. A checker then compares each number in the draft with the tool results.</p></div>
+          <div class="what"><h4>Key features</h4>
+          <ul><li>Six MCP tools that other MCP apps can use too</li>
+<li>One rewrite after a failed check, then the answer is withheld</li>
+<li>Ridge forecast up to 10 sessions, compared with a no-change guess</li>
+<li>Declines to give buy or sell advice</li></ul></div>
+        </div>
+        
+        <figure class="flow" style="--n:4;--from:1;--to:4;--span:3">
+          <figcaption>How it works</figcaption>
+          <ol>
+            <li><strong>Think</strong><span>Model picks a tool</span></li>
+
+            <li><strong>Use tools</strong><span>MCP server gets prices</span></li>
+
+            <li><strong>Check</strong><span>Compare every number</span></li>
+
+            <li><strong>Answer</strong><span>Shown with its data</span></li>
+          </ol>
+          <p class="loop"><span>Problem found: rewrite once<em class="visually-hidden">, from Check back to Think</em></span></p>
+        </figure>
+        <details>
+          <summary>What went wrong, and what it still can't do</summary>
+          <div>
+            <p><strong>Hardest part.</strong> Asked for Tesla's price in one year, the first version ran a 5-session forecast and called it a one-year forecast. The agent now rejects tool inputs that do not exist.</p>
+            <p><strong>Limits.</strong> The check proves that a number came from a tool, not that it describes the right stock or date. The forecast often does no better than guessing the price stays the same, and the agent says so. This is a learning project, not financial advice.</p>
+          </div>
+        </details>
+        <p class="stack"><span class="visually-hidden">Built with: </span>Python, LangGraph, MCP, scikit-learn, pandas, yfinance, Streamlit, Plotly</p>
+      </article>
+  </section>
+
+  <section class="skills" id="skills" aria-labelledby="skills-title">
+    <h2 id="skills-title">What I work with, and where I used it</h2>
+    <dl>
+      <div><dt>Agents and orchestration</dt><dd>LangGraph, LangChain, tool calling, Model Context Protocol (MCP), human review steps</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a> <a href="#stock-price-lab">Stock Lab</a></dd></div>
+
+      <div><dt>Retrieval</dt><dd>RAG, FAISS, BM25, embeddings, vector and hybrid search, reranking</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a></dd></div>
+
+      <div><dt>LLM evaluation</dt><dd>Held-out question sets, baselines, quote and number checks, prompt engineering</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a> <a href="#stock-price-lab">Stock Lab</a></dd></div>
+
+      <div><dt>Models and voice</dt><dd>OpenAI-compatible APIs, OpenRouter, Ollama, Vapi, speech-to-text, text-to-speech</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a> <a href="#stock-price-lab">Stock Lab</a></dd></div>
+
+      <div><dt>Machine learning</dt><dd>scikit-learn, TensorFlow/Keras (LSTM), pandas, NumPy, time-series backtesting</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#stock-price-lab">Stock Lab</a></dd></div>
+
+      <div><dt>Backend and data</dt><dd>FastAPI, REST APIs, Node.js, PostgreSQL, Supabase</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a></dd></div>
+
+      <div><dt>Web</dt><dd>Next.js, React, Streamlit</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a> <a href="#stock-price-lab">Stock Lab</a></dd></div>
+
+      <div><dt>Tools</dt><dd>Git, GitHub Actions, Docker, Pytest, Vercel</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a> <a href="#stock-price-lab">Stock Lab</a></dd></div>
+
+      <div><dt>Languages</dt><dd>Python, JavaScript, SQL, Java</dd><dd class="used"><span class="visually-hidden">Used in </span><a href="#self-healing-rag">Agentic RAG</a> <a href="#ai-voice-recruiter">Voice Recruiter</a> <a href="#stock-price-lab">Stock Lab</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="background" id="background" aria-labelledby="background-title">
+    <h2 id="background-title">Experience and education</h2>
+    <div class="bg-grid">
       <div>
-        <div class="cert-name">Java Developer Certification</div>
-        <div class="cert-issuer">Infosys Springboard</div>
-        <div class="cert-date">March 27, 2026</div>
+        <h3>AI/ML Trainee Intern</h3>
+        <p class="org">Edulite Solutions<br>Apr 2026 to Jun 2026</p>
+        <ul><li>Contributed to a healthcare voice and chat assistant that books, reschedules and cancels doctor appointments.</li>
+<li>Worked on intent recognition and conversation flows that turn patient requests into API calls.</li>
+<li>Helped connect voice calling and speech processing to backend services, and tested edge cases with the team.</li></ul>
+        <a class="link" href="https://www.edulitesolutions.tech/verify/DQ3ZXHM" target="_blank" rel="noopener">Verify internship certificate</a>
       </div>
-    </div>
-    <div class="cert-card reveal">
-      <div class="cert-icon">⚛️</div>
       <div>
-        <div class="cert-name">React Web Developer Certification</div>
-        <div class="cert-issuer">Infosys Springboard</div>
-        <div class="cert-date">November 14, 2025</div>
+        <h3>B.Tech, Computer Science and Engineering</h3>
+        <p class="org">Jaypee University of Engineering and Technology, Guna<br>Aug 2022 to May 2026</p>
+        <h3 class="certs-title">Certificates</h3>
+        <ul class="certs">
+          <li><a href="https://www.hackerrank.com/certificates/930f6b5f0ee5" target="_blank" rel="noopener"><strong>Python (Basic)</strong><span>HackerRank, Nov 2025</span></a></li>
+
+          <li><a href="https://www.hackerrank.com/certificates/63cf35b17c49" target="_blank" rel="noopener"><strong>Java (Basic)</strong><span>HackerRank, Nov 2025</span></a></li>
+
+          <li><a href="certificates/infosys-springboard/java-developer-certification.pdf" target="_blank" rel="noopener"><strong>Java Developer</strong><span>Infosys Springboard, Mar 2026</span></a></li>
+
+          <li><a href="certificates/infosys-springboard/react-web-developer-certification.pdf" target="_blank" rel="noopener"><strong>React Web Developer</strong><span>Infosys Springboard, Nov 2025</span></a></li>
+        </ul>
       </div>
     </div>
-    <div class="cert-card reveal">
-      <div class="cert-icon">🏆</div>
-      <div>
-        <div class="cert-name">Java (Basic) — Certificate of Accomplishment</div>
-        <div class="cert-issuer">HackerRank</div>
-        <div class="cert-date">November 14, 2025</div>
-      </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <picture><source media="(max-width: 899px)" srcset="assets/img/contact-1600.webp"><img class="sea" src="assets/img/contact-1600.webp" srcset="assets/img/contact-900.webp 900w, assets/img/contact-1600.webp 1600w, assets/img/contact-2400.webp 2400w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" width="2400" height="1600" alt="" loading="lazy" decoding="async"></picture>
+    <div class="contact-text">
+      <h2 id="contact-title">Let's build something people can trust.</h2>
+      <p>Hiring for a GenAI role, or have a question about one of these projects? Email is the fastest way to reach me.</p>
+      <p class="mail"><a href="mailto:amanb.csit@gmail.com">amanb.csit@gmail.com</a> <button class="btn small ghost" type="button" data-copy="amanb.csit@gmail.com">Copy email</button></p>
+      <p class="visually-hidden" role="status" id="copied"></p>
+      <p class="social"><a class="link" href="https://www.linkedin.com/in/aman-b-383b31220/" target="_blank" rel="noopener">LinkedIn</a> <a class="link" href="https://github.com/amanbsrepo" target="_blank" rel="noopener">GitHub</a> <a class="link" href="resume/Aman_B_Resume.pdf" target="_blank" rel="noopener">Resume</a></p>
     </div>
-    <div class="cert-card reveal">
-      <div class="cert-icon">🤖</div>
-      <div>
-        <div class="cert-name">AI/ML Certification</div>
-        <div class="cert-issuer">Infosys Springboard</div>
-        <div class="cert-date">2024</div>
-      </div>
-    </div>
-    <div class="cert-card reveal">
-      <div class="cert-icon">💻</div>
-      <div>
-        <div class="cert-name">Learn C++ — Beginner to Advance</div>
-        <div class="cert-issuer">Udemy</div>
-        <div class="cert-date">2024</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ══════════════ ACHIEVEMENTS ══════════════ -->
-<section id="achievements">
-  <div class="section-label">Recognition</div>
-  <h2 class="section-title">Achievements</h2>
-  <div class="glow-line"></div>
-  <div class="ach-grid">
-    <div class="ach-card reveal">
-      <div class="ach-icon">⭐</div>
-      <div class="ach-text"><strong>3-Star Rated</strong> Coder on HackerRank</div>
-    </div>
-    <div class="ach-card reveal">
-      <div class="ach-icon">🧠</div>
-      <div class="ach-text">Solved <strong>100+ Problems</strong> on LeetCode & GeeksforGeeks</div>
-    </div>
-    <div class="ach-card reveal">
-      <div class="ach-icon">🚀</div>
-      <div class="ach-text">Achieved <strong>99.9% Uptime</strong> across deployed projects</div>
-    </div>
-    <div class="ach-card reveal">
-      <div class="ach-icon">🎓</div>
-      <div class="ach-text">Tested <strong>AlgoVision</strong> across 3 engineering colleges</div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ══════════════ EDUCATION ══════════════ -->
-<section id="education">
-  <div class="section-label">Academic Background</div>
-  <h2 class="section-title">Education</h2>
-  <div class="glow-line"></div>
-
-  <div class="edu-grid">
-    <div class="edu-card reveal">
-      <div>
-        <div class="edu-degree">B.Tech — Computer Science & Engineering</div>
-        <div class="edu-inst">Jaypee University of Engineering & Technology, Guna, MP</div>
-        <span class="edu-badge badge-blue">CGPA: 6.5 / 10</span>
-      </div>
-      <div class="edu-period">Aug 2022<br/>May 2026</div>
-    </div>
-    <div class="edu-card reveal">
-      <div>
-        <div class="edu-degree">Class XII — Science</div>
-        <div class="edu-inst">ST. Francis School, Varanasi, Uttar Pradesh</div>
-        <span class="edu-badge badge-gold">74.5%</span>
-      </div>
-      <div class="edu-period">Apr 2019<br/>Mar 2021</div>
-    </div>
-    <div class="edu-card reveal">
-      <div>
-        <div class="edu-degree">Class X</div>
-        <div class="edu-inst">ST. Francis School, Varanasi, Uttar Pradesh</div>
-        <span class="edu-badge badge-gold">81.8%</span>
-      </div>
-      <div class="edu-period">Apr 2018<br/>Mar 2019</div>
-    </div>
-  </div>
-
-  <div class="misc-grid reveal">
-    <div class="misc-card">
-      <div class="misc-title">🌐 Languages</div>
-      <div class="misc-items">
-        <span class="chip chip-cyan">English</span>
-        <span class="chip chip-indigo">Hindi</span>
-      </div>
-    </div>
-    <div class="misc-card">
-      <div class="misc-title">🎯 Interests</div>
-      <div class="misc-items">
-        <span class="chip chip-pink">Debating</span>
-        <span class="chip chip-amber">Drama</span>
-        <span class="chip chip-cyan">Cricket</span>
-        <span class="chip chip-indigo">Traveling</span>
-        <span class="chip chip-pink">Cinema</span>
-        <span class="chip chip-amber">Storytelling</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ══════════════ CONTACT ══════════════ -->
-<section id="contact">
-  <div class="section-label">Get In Touch</div>
-  <h2 class="section-title">Let's Connect</h2>
-  <div class="glow-line"></div>
-
-  <div class="contact-inner">
-    <div class="avatar-section">
-      <div class="avatar-ripple">
-        <div class="avatar-inner">AB</div>
-      </div>
-      <div class="avatar-name">Aman B</div>
-      <div class="avatar-sub">Full Stack Developer · MERN · Java · Open to Work</div>
-    </div>
-
-    <div class="contact-card reveal">
-      <div class="contact-icon">✉️</div>
-      <div>
-        <div class="contact-label">Email</div>
-        <div class="contact-value"><a href="mailto:amanb7466@gmail.com">amanb7466@gmail.com</a></div>
-      </div>
-    </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">📱</div>
-      <div>
-        <div class="contact-label">Phone</div>
-        <div class="contact-value"><a href="tel:+917499046679">+91 7499046679</a></div>
-      </div>
-    </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">📍</div>
-      <div>
-        <div class="contact-label">Location</div>
-        <div class="contact-value">Mirzapur, Uttar Pradesh</div>
-      </div>
-    </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">💼</div>
-      <div>
-        <div class="contact-label">LinkedIn</div>
-        <div class="contact-value"><a href="#" target="_blank">https://www.linkedin.com/in/aman-b-383b31220/</a></div>
-      </div>
-    </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">🐙</div>
-      <div>
-        <div class="contact-label">GitHub</div>
-        <div class="contact-value"><a href="#" target="_blank">https://github.com/amanbsrepo</a></div>
-      </div>
-    </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">🧩</div>
-      <div>
-        <div class="contact-label">LeetCode</div>
-        <div class="contact-value"><a href="#" target="_blank">https://leetcode.com/u/Aman__B/</a></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <p>Crafted with <span>♥</span> by Aman B &nbsp;·&nbsp; Full Stack Developer &nbsp;·&nbsp; 2025</p>
-</footer>
-
-<script>
-// ── LOADER ──
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loader').classList.add('hidden');
-  }, 2100);
-});
-
-// ── CURSOR ──
-const cursor = document.getElementById('cursor');
-const ring = document.getElementById('cursor-ring');
-let mx = 0, my = 0, rx = 0, ry = 0;
-document.addEventListener('mousemove', e => {
-  mx = e.clientX; my = e.clientY;
-  cursor.style.left = mx + 'px';
-  cursor.style.top = my + 'px';
-});
-function animateRing() {
-  rx += (mx - rx) * 0.12;
-  ry += (my - ry) * 0.12;
-  ring.style.left = rx + 'px';
-  ring.style.top = ry + 'px';
-  requestAnimationFrame(animateRing);
-}
-animateRing();
-
-// ── HAMBURGER ──
-const hamburger = document.getElementById('hamburger');
-const navLinks = document.getElementById('navLinks');
-hamburger.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-});
-navLinks.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => navLinks.classList.remove('open'));
-});
-
-// ── PARTICLES ──
-const canvas = document.getElementById('particle-canvas');
-const ctx = canvas.getContext('2d');
-let particles = [];
-const PARTICLE_COUNT = 80;
-const MAX_DIST = 130;
-
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-resize();
-window.addEventListener('resize', resize);
-
-function rand(a, b) { return a + Math.random() * (b - a); }
-
-class Particle {
-  constructor() { this.reset(); }
-  reset() {
-    this.x = rand(0, canvas.width);
-    this.y = rand(0, canvas.height);
-    this.vx = rand(-0.3, 0.3);
-    this.vy = rand(-0.3, 0.3);
-    this.r = rand(1.5, 3);
-    this.alpha = rand(0.3, 0.8);
-    const colors = ['#6366f1','#ec4899','#06b6d4','#f59e0b'];
-    this.color = colors[Math.floor(Math.random() * colors.length)];
-  }
-  update() {
-    this.x += this.vx;
-    this.y += this.vy;
-    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-  }
-  draw() {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-    ctx.fillStyle = this.color;
-    ctx.globalAlpha = this.alpha;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-}
-
-for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
-
-function animateParticles() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < particles.length; i++) {
-    particles[i].update();
-    particles[i].draw();
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
-      const dist = Math.sqrt(dx*dx + dy*dy);
-      if (dist < MAX_DIST) {
-        const alpha = (1 - dist / MAX_DIST) * 0.15;
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(99,102,241,${alpha})`;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-      }
-    }
-  }
-  requestAnimationFrame(animateParticles);
-}
-animateParticles();
-
-// ── SKILL BARS (IntersectionObserver) ──
-const skillObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const fill = entry.target.querySelector('.skill-fill');
-      if (fill) {
-        fill.style.width = fill.dataset.width + '%';
-      }
-    }
-  });
-}, { threshold: 0.3 });
-document.querySelectorAll('.skill-card').forEach(card => skillObserver.observe(card));
-
-// ── SCROLL REVEAL ──
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry, i) => {
-    if (entry.isIntersecting) {
-      entry.target.style.transitionDelay = (i * 0.05) + 's';
-      entry.target.classList.add('visible');
-    }
-  });
-}, { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-</script>
+    <footer>
+      <p>© 2026 Aman B</p>
+      <p>Photos: <a href="https://unsplash.com/photos/gentle-waves-on-a-beach-at-sunset-V2vmLOwcdvs" target="_blank" rel="noopener">Johan Mouchet</a>, <a href="https://unsplash.com/photos/aerial-shot-of-seawaves-lu5uhEAy2lI" target="_blank" rel="noopener">Reinis Birznieks</a>, <a href="https://unsplash.com/photos/sea-waves-under-sunset-CoB45gP32rc" target="_blank" rel="noopener">Colin Maynard</a></p>
+      <p><a href="#top">Back to morning ↑</a></p>
+    </footer>
+  </section>
+</main>
 </body>
 </html>
