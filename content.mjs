@@ -18,7 +18,7 @@ export const hero = {
   greeting: "Hi, I'm Aman.",
   intro:
     'I build AI applications that show where their answers come from: agents that search, use tools, and check their own work before you read it.',
-  status: '2026 graduate, open to full-time roles in India or remote.',
+  status: '2026 graduate, open to full-time roles and freelance projects, in India or remote.',
 };
 
 export const about = {
@@ -28,7 +28,7 @@ export const about = {
     'I finished my B.Tech in Computer Science at JUET, Guna in May 2026 and spent two months as an AI/ML trainee intern on a healthcare voice assistant. I have also built three AI applications and taken each one to a public demo.',
     'My habit is simple: write test questions, keep some aside until the end, and publish the score with the failures. My first RAG agent lost to a plain baseline. Reading its mistakes one by one is how it got better.',
   ],
-  goal: 'I am looking for a first full-time role in Generative AI, agents or LLM applications, on a team that cares whether the answer is right.',
+  goal: 'I am looking for a first full-time role in Generative AI, agents or LLM applications, on a team that cares whether the answer is right. I am also keen to take on freelance work, such as RAG chatbots, AI agents and LLM features for an existing product.',
 };
 
 // score rows: got = filled dots, of = all dots
@@ -218,5 +218,5 @@ export const background = {
 
 export const contact = {
   heading: "Let's build something people can trust.",
-  text: 'Hiring for a GenAI role, or have a question about one of these projects? Email is the fastest way to reach me.',
+  text: 'Hiring for a GenAI role, or have a freelance project in mind? Tell me what you want to build. Email is the fastest way to reach me.',
 };
